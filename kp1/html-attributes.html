@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HTML Attributes &amp; Links — Interactive Technical Overview</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap"
+    rel="stylesheet"
+  />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'Fira Code', 'ui-monospace', 'monospace'],
+          },
+          colors: {
+            navy: '#0f172a',
+            tealAccent: '#0d9488',
+            skyAccent: '#0284c7',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* Base page palette */
+    body {
+      background-color: #f8fafc;
+      color: #0f172a;
+      font-family: 'Inter', system-ui, sans-serif;
+    }
+
+    /* Syntax Highlighting Colors (Dark Editor Theme) */
+    .tok-bracket { color: #64748b; }
+    .tok-tag     { color: #38bdf8; }
+    .tok-attr    { color: #2dd4bf; }
+    .tok-val     { color: #fbbf24; }
+    .tok-text    { color: #f8fafc; }
+
+    /* Code line interactive states */
+    .code-line {
+      position: relative;
+      transition: background-color 0.25s ease, opacity 0.25s ease, border-color 0.25s ease;
+      border-left: 3px solid transparent;
+    }
+
+    .code-line.is-dimmed {
+      opacity: 0.34;
+    }
+
+    .code-line.is-active {
+      background: linear-gradient(90deg, rgba(13, 148, 136, 0.22) 0%, rgba(2, 132, 199, 0.08) 100%);
+      border-left-color: #2dd4bf;
+      opacity: 1;
+    }
+
+    .code-line.is-clickable:hover {
+      background-color: rgba(255, 255, 255, 0.06);
+      opacity: 1;
+    }
+
+    /* Subtle highlight pill on specific attribute tokens when active */
+    .attr-focus {
+      border-radius: 4px;
+      padding: 1px 3px;
+      margin: -1px -3px;
+      transition: background-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .attr-focus.is-focused {
+      background-color: rgba(56, 189, 248, 0.22);
+      box-shadow: 0 0 0 1px rgba(45, 212, 191, 0.45);
+    }
+
+    /* Explanation cards & smooth Classroom Scenario accordion */
+    .explain-card {
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+                  box-shadow 0.28s ease,
+                  border-color 0.28s ease,
+                  opacity 0.28s ease;
+    }
+
+    .explain-card.is-dimmed {
+      opacity: 0.58;
+    }
+
+    .explain-card.is-active {
+      opacity: 1;
+      transform: translateX(4px);
+      border-color: #0284c7;
+      box-shadow: 0 12px 26px -8px rgba(2, 132, 199, 0.16), 0 4px 10px -2px rgba(15, 23, 42, 0.05);
+    }
+
+    .scenario-wrap {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 0.3s cubic-bezier(0.22, 1, 0.36, 1), margin-top 0.3s ease;
+    }
+
+    .explain-card.is-active .scenario-wrap,
+    .is-overview .scenario-wrap {
+      grid-template-rows: 1fr;
+      margin-top: 0.65rem;
+    }
+
+    .scenario-inner {
+      overflow: hidden;
+    }
+
+    /* Animated SVG Connector */
+    @keyframes dashFlow {
+      to {
+        stroke-dashoffset: -24;
+      }
+    }
+
+    .connector-flow {
+      stroke-dasharray: 6 6;
+      animation: dashFlow 1.1s linear infinite;
+    }
+
+    /* Progress bar for Auto-Play */
+    #autoplay-bar {
+      transition: width 0.1s linear;
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-sky-200 selection:text-slate-900">
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-7">
+
+    <!-- Top Navigation Link -->
+    <nav aria-label="Breadcrumb" class="mb-4">
+      <a
+        href="../index.html"
+        class="inline-flex items-center gap-1.5 text-sm font-semibold text-[#0369a1] hover:text-sky-800 transition-colors"
+      >
+        ← Back to Portal Dashboard
+      </a>
+    </nav>
+
+    <!-- Centered Header -->
+    <header class="text-center mb-6 sm:mb-8">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sky-100 text-sky-800 text-xs font-semibold tracking-wide uppercase mb-3">
+        <span class="w-2 h-2 rounded-full bg-teal-500"></span>
+        Interactive Cheat Sheet · Module 1
+      </div>
+      <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900">
+        HTML Attributes &amp; Links
+      </h1>
+      <p class="mt-2 text-sm sm:text-base font-medium text-[#0d9488]">
+        Technical Overview: Real Reasons &amp; Browser Behavior
+      </p>
+    </header>
+
+    <!-- Top Control Bar -->
+    <section
+      aria-label="Walkthrough Controls"
+      class="bg-white rounded-2xl shadow-sm border border-[#e2e8f0] p-3 sm:p-4 mb-6 sm:mb-8 sticky top-3 z-30 backdrop-blur-md bg-white/95"
+    >
+      <div class="flex flex-wrap items-center justify-between gap-3">
+
+        <!-- Play / Pause & Step Controls -->
+        <div class="flex flex-wrap items-center gap-2">
+          <button
+            id="btn-play"
+            type="button"
+            class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#0284c7] to-[#0d9488] hover:from-sky-700 hover:to-teal-700 text-white text-sm font-semibold shadow-sm transition active:scale-95"
+          >
+            <svg id="icon-play" class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+              <path d="M6.3 2.84A1.5 1.5 0 004 4.11v11.78a1.5 1.5 0 002.3 1.27l9.344-5.891a1.5 1.5 0 000-2.538L6.3 2.841z" />
+            </svg>
+            <svg id="icon-pause" class="w-4 h-4 hidden" fill="currentColor" viewBox="0 0 20 20">
+              <path d="M5.75 3a.75.75 0 00-.75.75v12.5c0 .414.336.75.75.75h1.5a.75.75 0 00.75-.75V3.75A.75.75 0 007.25 3h-1.5zM12.75 3a.75.75 0 00-.75.75v12.5c0 .414.336.75.75.75h1.5a.75.75 0 00.75-.75V3.75a.75.75 0 00-.75-.75h-1.5z" />
+            </svg>
+            <span id="play-label">Play Walkthrough</span>
+          </button>
+
+          <div class="inline-flex items-center rounded-xl border border-slate-200 bg-slate-50 p-0.5">
+            <button
+              id="btn-prev"
+              type="button"
+              class="inline-flex items-center gap-1 px-3 py-2 rounded-lg text-sm font-medium text-slate-700 hover:bg-white transition active:scale-95"
+              title="Previous Step (Left Arrow)"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
+              </svg>
+              <span class="hidden sm:inline">Previous</span>
+            </button>
+            <button
+              id="btn-next"
+              type="button"
+              class="inline-flex items-center gap-1 px-3 py-2 rounded-lg text-sm font-medium text-slate-700 hover:bg-white transition active:scale-95"
+              title="Next Step (Right Arrow)"
+            >
+              <span class="hidden sm:inline">Next</span>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
+              </svg>
+            </button>
+          </div>
+
+          <button
+            id="btn-overview"
+            type="button"
+            class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-sm font-medium transition active:scale-95"
+          >
+            <svg class="w-4 h-4 text-[#0d9488]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25a2.25 2.25 0 01-2.25 2.25H6a2.25 2.25 0 01-2.25-2.25V6zM3.75 15.75A2.25 2.25 0 016 13.5h2.25a2.25 2.25 0 012.25 2.25V18a2.25 2.25 0 01-2.25 2.25H6A2.25 2.25 0 013.75 18v-2.25zM13.5 6a2.25 2.25 0 012.25-2.25H18A2.25 2.25 0 0120.25 6v2.25A2.25 2.25 0 0118 10.5h-2.25a2.25 2.25 0 01-2.25-2.25V6zM13.5 15.75a2.25 2.25 0 012.25-2.25H18a2.25 2.25 0 012.25 2.25V18A2.25 2.25 0 0118 20.25h-2.25A2.25 2.25 0 0113.5 18v-2.25z" />
+            </svg>
+            Overview (All)
+          </button>
+        </div>
+
+        <!-- Keyboard Hints & Step Badge -->
+        <div class="flex items-center gap-3 ml-auto">
+          <span class="hidden md:inline-flex items-center gap-1.5 text-xs text-slate-400">
+            <kbd class="px-1.5 py-0.5 rounded bg-slate-100 border border-slate-200 text-slate-600 font-mono">←</kbd>
+            <kbd class="px-1.5 py-0.5 rounded bg-slate-100 border border-slate-200 text-slate-600 font-mono">→</kbd>
+            <span>Step</span>
+            <span class="mx-1">·</span>
+            <kbd class="px-1.5 py-0.5 rounded bg-slate-100 border border-slate-200 text-slate-600 font-mono">Space</kbd>
+            <span>Play</span>
+          </span>
+          <div
+            id="step-badge"
+            class="px-3 py-1.5 rounded-xl bg-slate-900 text-white text-xs sm:text-sm font-semibold tabular-nums"
+          >
+            Step 1 of 5
+          </div>
+        </div>
+      </div>
+
+      <!-- Smooth Progress Bar -->
+      <div class="mt-3 h-1.5 w-full bg-slate-100 rounded-full overflow-hidden">
+        <div
+          id="autoplay-bar"
+          class="h-full w-0 bg-gradient-to-r from-[#0284c7] to-[#0d9488] rounded-full"
+        ></div>
+      </div>
+    </section>
+
+    <!-- Main Two-Column Interactive Stage -->
+    <main id="stage" class="relative grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-12 items-start">
+
+      <!-- Dynamic Animated SVG Connector Overlay (Desktop Only) -->
+      <svg
+        id="connector-svg"
+        class="hidden lg:block absolute inset-0 w-full h-full pointer-events-none z-20 overflow-visible"
+        aria-hidden="true"
+      >
+        <defs>
+          <linearGradient id="conn-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#2dd4bf" />
+            <stop offset="100%" stop-color="#0284c7" />
+          </linearGradient>
+        </defs>
+        <path
+          id="connector-base"
+          fill="none"
+          stroke="url(#conn-grad)"
+          stroke-width="2.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          opacity="0.3"
+        />
+        <path
+          id="connector-path"
+          class="connector-flow"
+          fill="none"
+          stroke="url(#conn-grad)"
+          stroke-width="2.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+        <circle id="connector-start" r="4.5" fill="#2dd4bf" />
+        <circle id="connector-end" r="4.5" fill="#0284c7" />
+      </svg>
+
+      <!-- LEFT PANEL: Sticky Dark macOS-Style Code Window -->
+      <section class="lg:col-span-5 lg:sticky lg:top-28 z-10">
+        <div class="rounded-2xl bg-[#0f172a] shadow-xl border border-slate-800 overflow-hidden">
+          <!-- Window Top Bar -->
+          <div class="flex items-center justify-between px-4 py-3 bg-slate-900/90 border-b border-slate-800">
+            <div class="flex items-center gap-2">
+              <span class="w-3 h-3 rounded-full bg-rose-500"></span>
+              <span class="w-3 h-3 rounded-full bg-amber-400"></span>
+              <span class="w-3 h-3 rounded-full bg-emerald-500"></span>
+            </div>
+            <div class="flex items-center gap-2 px-3 py-1 rounded-lg bg-slate-800/80 border border-slate-700/70">
+              <span class="w-2 h-2 rounded-full bg-sky-400"></span>
+              <span class="font-mono text-xs font-medium text-slate-200">job-card.html</span>
+            </div>
+            <span class="text-[11px] font-mono text-slate-500 uppercase tracking-wider">HTML5</span>
+          </div>
+
+          <!-- Code Lines Container -->
+          <div
+            id="code-editor"
+            class="relative py-4 font-mono text-xs sm:text-sm leading-7 select-none overflow-x-auto"
+          >
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+
+        <p class="mt-3 text-center text-xs text-slate-500">
+          Tip: Click any highlighted code line or any card on the right to inspect it.
+        </p>
+      </section>
+
+      <!-- RIGHT PANEL: 5 Clickable Explanation Cards -->
+      <section
+        id="cards-container"
+        aria-label="HTML Attributes Explanations"
+        class="lg:col-span-7 space-y-3.5 z-10"
+      >
+        <!-- Rendered by JS -->
+      </section>
+
+    </main>
+
+    <!-- Bottom Compact 2-Card Summary Strip -->
+    <section
+      aria-label="Quick Comparison Summary"
+      class="mt-10 pt-8 border-t border-slate-200/80"
+    >
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <article class="bg-white rounded-2xl border border-[#e2e8f0] p-5 shadow-xs">
+          <div class="flex items-center gap-2 mb-2">
+            <span class="w-2 h-2 rounded-full bg-[#0284c7]"></span>
+            <h2 class="text-sm font-bold text-slate-900 font-mono">class vs. id</h2>
+          </div>
+          <p class="text-sm text-[#475569] leading-relaxed">
+            Use <code class="font-mono text-xs font-semibold text-sky-700 bg-sky-50 px-1.5 py-0.5 rounded">class</code>
+            for styling and reusable groups (many elements). Use
+            <code class="font-mono text-xs font-semibold text-sky-700 bg-sky-50 px-1.5 py-0.5 rounded">id</code>
+            for unique targets like anchors, form labels, or specific JS hooks (one per page).
+          </p>
+        </article>
+
+        <article class="bg-white rounded-2xl border border-[#e2e8f0] p-5 shadow-xs">
+          <div class="flex items-center gap-2 mb-2">
+            <span class="w-2 h-2 rounded-full bg-[#0d9488]"></span>
+            <h2 class="text-sm font-bold text-slate-900 font-mono">href vs. src</h2>
+          </div>
+          <p class="text-sm text-[#475569] leading-relaxed">
+            <code class="font-mono text-xs font-semibold text-teal-700 bg-teal-50 px-1.5 py-0.5 rounded">href</code>
+            references a destination or stylesheet (<code class="font-mono text-xs">&lt;a&gt;</code>, <code class="font-mono text-xs">&lt;link&gt;</code>).
+            <code class="font-mono text-xs font-semibold text-teal-700 bg-teal-50 px-1.5 py-0.5 rounded">src</code>
+            embeds external content directly into the document (<code class="font-mono text-xs">&lt;img&gt;</code>, <code class="font-mono text-xs">&lt;script&gt;</code>).
+          </p>
+        </article>
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    /**
+     * Data Model: 10 syntax-highlighted lines of job-card.html + 5 interactive steps
+     */
+    const CODE_LINES = [
+      {
+        num: 1,
+        steps: [1, 2],
+        html: `<span class="tok-bracket">&lt;</span><span class="tok-tag">article</span> <span class="attr-focus" data-focus-step="2"><span class="tok-attr">id</span>=<span class="tok-val">"job-101"</span></span> <span class="attr-focus" data-focus-step="1"><span class="tok-attr">class</span>=<span class="tok-val">"job-card featured"</span></span><span class="tok-bracket">&gt;</span>`
+      },
+      {
+        num: 2,
+        steps: [3],
+        html: `  <span class="tok-bracket">&lt;</span><span class="tok-tag">img</span> <span class="attr-focus" data-focus-step="3"><span class="tok-attr">src</span>=<span class="tok-val">"assets/tec-logo.png"</span></span>`
+      },
+      {
+        num: 3,
+        steps: [3],
+        html: `       <span class="attr-focus" data-focus-step="3"><span class="tok-attr">alt</span>=<span class="tok-val">"TEC Telecom company logo"</span></span> <span class="tok-bracket">/&gt;</span>`
+      },
+      {
+        num: 4,
+        steps: [],
+        html: `  <span class="tok-bracket">&lt;</span><span class="tok-tag">h2</span><span class="tok-bracket">&gt;</span><span class="tok-text">Junior Front-End Developer</span><span class="tok-bracket">&lt;/</span><span class="tok-tag">h2</span><span class="tok-bracket">&gt;</span>`
+      },
+      {
+        num: 5,
+        steps: [4],
+        html: `  <span class="tok-bracket">&lt;</span><span class="tok-tag">a</span> <span class="attr-focus" data-focus-step="4"><span class="tok-attr">href</span>=<span class="tok-val">"apply.html"</span></span>`
+      },
+      {
+        num: 6,
+        steps: [4],
+        html: `     <span class="attr-focus" data-focus-step="4"><span class="tok-attr">target</span>=<span class="tok-val">"_blank"</span> <span class="tok-attr">rel</span>=<span class="tok-val">"noopener noreferrer"</span></span><span class="tok-bracket">&gt;</span>`
+      },
+      {
+        num: 7,
+        steps: [4],
+        html: `    <span class="tok-text">Apply Now</span>`
+      },
+      {
+        num: 8,
+        steps: [4],
+        html: `  <span class="tok-bracket">&lt;/</span><span class="tok-tag">a</span><span class="tok-bracket">&gt;</span>`
+      },
+      {
+        num: 9,
+        steps: [5],
+        html: `  <span class="tok-bracket">&lt;</span><span class="tok-tag">button</span> <span class="tok-attr">type</span>=<span class="tok-val">"button"</span> <span class="attr-focus" data-focus-step="5"><span class="tok-attr">aria-label</span>=<span class="tok-val">"Save role"</span></span><span class="tok-bracket">&gt;</span><span class="tok-text">★</span><span class="tok-bracket">&lt;/</span><span class="tok-tag">button</span><span class="tok-bracket">&gt;</span>`
+      },
+      {
+        num: 10,
+        steps: [],
+        html: `<span class="tok-bracket">&lt;/</span><span class="tok-tag">article</span><span class="tok-bracket">&gt;</span>`
+      }
+    ];
+
+    const STEPS = [
+      {
+        id: 1,
+        codeTag: 'class',
+        title: 'Reusable Styling & Grouping Hook',
+        lines: [1],
+        lineLabel: 'L1',
+        anchorLine: 1,
+        summary: 'Assigns one or more space-separated labels to apply shared CSS styles or JS queries across multiple elements.',
+        scenario: 'All 20 TEC Tech Job Board listings share class="job-card" for identical styling, while urgent roles add the "featured" class for a highlighted border.'
+      },
+      {
+        id: 2,
+        codeTag: 'id',
+        title: 'Unique Element Identifier',
+        lines: [1],
+        lineLabel: 'L1',
+        anchorLine: 1,
+        summary: 'Assigns a strictly unique identifier to a single element for JS targeting, form labels, or URL hash scrolling.',
+        scenario: 'Sharing a link ending in #job-101 tells the browser to scroll straight to that exact job listing card on the page.'
+      },
+      {
+        id: 3,
+        codeTag: 'src & alt',
+        title: 'Embedded Media & Fallback Text',
+        lines: [2, 3],
+        lineLabel: 'L2–3',
+        anchorLine: 2,
+        summary: 'src triggers a network request to embed an external file; alt provides fallback text for broken images and screen readers.',
+        scenario: 'Notice <img> is a void element (no closing tag). If tec-logo.png fails to load, the browser displays "TEC Telecom company logo" instead.'
+      },
+      {
+        id: 4,
+        codeTag: 'href, target & rel',
+        title: 'Navigation & Security',
+        lines: [5, 6, 7, 8],
+        lineLabel: 'L5–8',
+        anchorLine: 6,
+        summary: 'href sets the destination URL or relative path and makes <a> keyboard-focusable; rel="noopener noreferrer" secures new-tab links.',
+        scenario: 'Without href, an <a> tag cannot be reached with the Tab key. Pairing target="_blank" with rel="noopener noreferrer" prevents the new tab from hijacking the original page.'
+      },
+      {
+        id: 5,
+        codeTag: 'aria-label',
+        title: 'Accessible Name for Screen Readers',
+        lines: [9],
+        lineLabel: 'L9',
+        anchorLine: 9,
+        summary: 'Provides an invisible text label to the Accessibility Tree when an interactive element only displays an icon or symbol.',
+        scenario: 'Because the bookmark button only shows a star (★), aria-label ensures screen readers announce "Save role, button" instead of just "star, button".'
+      }
+    ];
+
+    // Application State
+    let currentStep = 1;
+    let isOverview = false;
+    let isPlaying = false;
+    const STEP_DURATION_MS = 4500;
+    let playStartTime = 0;
+    let rafId = null;
+
+    // DOM References
+    const codeEditorEl  = document.getElementById('code-editor');
+    const cardsEl       = document.getElementById('cards-container');
+    const stageEl       = document.getElementById('stage');
+    const stepBadgeEl   = document.getElementById('step-badge');
+    const autoplayBarEl = document.getElementById('autoplay-bar');
+    const btnPlay       = document.getElementById('btn-play');
+    const iconPlay      = document.getElementById('icon-play');
+    const iconPause     = document.getElementById('icon-pause');
+    const playLabel     = document.getElementById('play-label');
+    const btnPrev       = document.getElementById('btn-prev');
+    const btnNext       = document.getElementById('btn-next');
+    const btnOverview   = document.getElementById('btn-overview');
+
+    const connBase  = document.getElementById('connector-base');
+    const connPath  = document.getElementById('connector-path');
+    const connStart = document.getElementById('connector-start');
+    const connEnd   = document.getElementById('connector-end');
+
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    /**
+     * Render Code Lines & Explanation Cards
+     */
+    function initDOM() {
+      codeEditorEl.innerHTML = CODE_LINES.map((line) => {
+        const clickable = line.steps.length > 0;
+        return `
+          <div
+            data-line="${line.num}"
+            data-steps="${line.steps.join(',')}"
+            class="code-line flex items-center px-3 ${clickable ? 'is-clickable cursor-pointer' : ''}"
+          >
+            <span class="w-7 shrink-0 text-right pr-3 text-slate-500 text-xs select-none">${line.num}</span>
+            <pre class="m-0 whitespace-pre">${line.html}</pre>
+          </div>
+        `;
+      }).join('');
+
+      // Allow clicking specific attribute tokens or any highlighted line
+      codeEditorEl.querySelectorAll('.code-line.is-clickable').forEach((lineEl) => {
+        lineEl.addEventListener('click', (e) => {
+          stopAutoPlay();
+          const token = e.target.closest('[data-focus-step]');
+          if (token) {
+            setStep(Number(token.dataset.focusStep));
+            return;
+          }
+          const lineSteps = lineEl.dataset.steps.split(',').map(Number);
+          if (lineSteps.length > 1) {
+            // Toggle between steps sharing Line 1 (class <-> id)
+            const nextStep = lineSteps.includes(currentStep)
+              ? lineSteps[(lineSteps.indexOf(currentStep) + 1) % lineSteps.length]
+              : lineSteps[0];
+            setStep(nextStep);
+          } else {
+            setStep(lineSteps[0]);
+          }
+        });
+      });
+
+      cardsEl.innerHTML = STEPS.map((step) => `
+        <article
+          data-card-step="${step.id}"
+          role="button"
+          tabindex="0"
+          class="explain-card bg-white rounded-2xl border-2 border-[#e2e8f0] p-4 sm:p-5 shadow-xs cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#0284c7]"
+        >
+          <div class="flex items-start justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-slate-100 text-slate-700 text-xs font-bold card-num">
+                ${step.id}
+              </span>
+              <code class="font-mono text-xs sm:text-sm font-semibold text-sky-700 bg-sky-50 px-2 py-0.5 rounded-md border border-sky-100">
+                ${escapeHtml(step.codeTag)}
+              </code>
+              <h2 class="text-sm sm:text-base font-bold text-slate-900">
+                — ${escapeHtml(step.title)}
+              </h2>
+            </div>
+            <span class="shrink-0 text-[11px] font-mono text-slate-400">
+              ${step.lineLabel}
+            </span>
+          </div>
+
+          <p class="mt-2 text-sm text-[#475569] leading-relaxed">
+            ${escapeHtml(step.summary)}
+          </p>
+
+          <!-- Expandable Classroom Scenario -->
+          <div class="scenario-wrap">
+            <div class="scenario-inner">
+              <div class="rounded-xl bg-teal-50/80 border border-teal-200/70 px-3.5 py-2.5 text-xs sm:text-sm text-teal-900">
+                <span class="font-semibold text-teal-800">Classroom Scenario:</span>
+                ${escapeHtml(step.scenario)}
+              </div>
+            </div>
+          </div>
+        </article>
+      `).join('');
+
+      cardsEl.querySelectorAll('.explain-card').forEach((card) => {
+        const activate = () => {
+          stopAutoPlay();
+          setStep(Number(card.dataset.cardStep));
+        };
+        card.addEventListener('click', activate);
+        card.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            activate();
+          }
+        });
+      });
+    }
+
+    /**
+     * State Transitions
+     */
+    function setStep(stepId) {
+      isOverview = false;
+      currentStep = stepId;
+      renderState();
+    }
+
+    function toggleOverview() {
+      stopAutoPlay();
+      if (isOverview) {
+        setStep(1);
+      } else {
+        isOverview = true;
+        currentStep = null;
+        renderState();
+      }
+    }
+
+    function renderState() {
+      const activeStepObj = STEPS.find((s) => s.id === currentStep);
+
+      cardsEl.classList.toggle('is-overview', isOverview);
+      btnOverview.classList.toggle('bg-teal-50', isOverview);
+      btnOverview.classList.toggle('border-teal-400', isOverview);
+      btnOverview.classList.toggle('text-teal-800', isOverview);
+
+      stepBadgeEl.textContent = isOverview
+        ? 'Overview (All)'
+        : `Step ${currentStep} of ${STEPS.length}`;
+
+      if (!isPlaying) {
+        const pct = isOverview ? 100 : (currentStep / STEPS.length) * 100;
+        autoplayBarEl.style.width = `${pct}%`;
+      }
+
+      // Highlight Code Lines
+      codeEditorEl.querySelectorAll('.code-line').forEach((lineEl) => {
+        const num = Number(lineEl.dataset.line);
+        if (isOverview) {
+          lineEl.classList.remove('is-active', 'is-dimmed');
+        } else {
+          const isMatch = activeStepObj.lines.includes(num);
+          lineEl.classList.toggle('is-active', isMatch);
+          lineEl.classList.toggle('is-dimmed', !isMatch);
+        }
+      });
+
+      // Highlight specific attribute token inside active line
+      codeEditorEl.querySelectorAll('.attr-focus').forEach((tok) => {
+        const tokStep = Number(tok.dataset.focusStep);
+        tok.classList.toggle('is-focused', !isOverview && tokStep === currentStep);
+      });
+
+      // Highlight Explanation Cards
+      cardsEl.querySelectorAll('.explain-card').forEach((cardEl) => {
+        const id = Number(cardEl.dataset.cardStep);
+        const numBadge = cardEl.querySelector('.card-num');
+        if (isOverview) {
+          cardEl.classList.remove('is-active', 'is-dimmed');
+          numBadge.classList.remove('bg-[#0284c7]', 'text-white');
+          numBadge.classList.add('bg-slate-100', 'text-slate-700');
+        } else {
+          const isMatch = id === currentStep;
+          cardEl.classList.toggle('is-active', isMatch);
+          cardEl.classList.toggle('is-dimmed', !isMatch);
+          numBadge.classList.toggle('bg-[#0284c7]', isMatch);
+          numBadge.classList.toggle('text-white', isMatch);
+          numBadge.classList.toggle('bg-slate-100', !isMatch);
+          numBadge.classList.toggle('text-slate-700', !isMatch);
+        }
+      });
+
+      scheduleConnectorRedraw();
+    }
+
+    /**
+     * Animated SVG Connector (Desktop)
+     */
+    function updateConnector() {
+      if (window.innerWidth < 1024 || isOverview || !currentStep) {
+        connBase.setAttribute('d', '');
+        connPath.setAttribute('d', '');
+        connStart.setAttribute('opacity', '0');
+        connEnd.setAttribute('opacity', '0');
+        return;
+      }
+
+      const stepObj = STEPS.find((s) => s.id === currentStep);
+      const lineEl = codeEditorEl.querySelector(`[data-line="${stepObj.anchorLine}"]`);
+      const cardEl = cardsEl.querySelector(`[data-card-step="${currentStep}"]`);
+      if (!lineEl || !cardEl) return;
+
+      const stageRect = stageEl.getBoundingClientRect();
+      const lineRect  = lineEl.getBoundingClientRect();
+      const cardRect  = cardEl.getBoundingClientRect();
+
+      const x1 = lineRect.right - stageRect.left;
+      const y1 = lineRect.top + lineRect.height / 2 - stageRect.top;
+      const x2 = cardRect.left - stageRect.left;
+      const y2 = cardRect.top + Math.min(36, cardRect.height / 2) - stageRect.top;
+
+      const midX = x1 + (x2 - x1) * 0.5;
+      const d = `M ${x1} ${y1} C ${midX} ${y1}, ${midX} ${y2}, ${x2} ${y2}`;
+
+      connBase.setAttribute('d', d);
+      connPath.setAttribute('d', d);
+      connStart.setAttribute('cx', x1);
+      connStart.setAttribute('cy', y1);
+      connStart.setAttribute('opacity', '1');
+      connEnd.setAttribute('cx', x2);
+      connEnd.setAttribute('cy', y2);
+      connEnd.setAttribute('opacity', '1');
+    }
+
+    function scheduleConnectorRedraw() {
+      updateConnector();
+      const start = performance.now();
+      function tick(now) {
+        updateConnector();
+        if (now - start < 360) {
+          requestAnimationFrame(tick);
+        }
+      }
+      requestAnimationFrame(tick);
+    }
+
+    /**
+     * Auto-Play Walkthrough (4.5s per step)
+     */
+    function startAutoPlay() {
+      if (isPlaying) return;
+      isPlaying = true;
+      if (isOverview || !currentStep) {
+        setStep(1);
+      }
+      iconPlay.classList.add('hidden');
+      iconPause.classList.remove('hidden');
+      playLabel.textContent = 'Pause';
+      playStartTime = performance.now();
+
+      function loop(now) {
+        if (!isPlaying) return;
+        const elapsed = now - playStartTime;
+        const stepProgress = Math.min(elapsed / STEP_DURATION_MS, 1);
+        const totalPct = (((currentStep - 1) + stepProgress) / STEPS.length) * 100;
+        autoplayBarEl.style.width = `${totalPct}%`;
+
+        if (elapsed >= STEP_DURATION_MS) {
+          const next = currentStep >= STEPS.length ? 1 : currentStep + 1;
+          setStep(next);
+          playStartTime = now;
+        }
+        rafId = requestAnimationFrame(loop);
+      }
+
+      rafId = requestAnimationFrame(loop);
+    }
+
+    function stopAutoPlay() {
+      if (!isPlaying) return;
+      isPlaying = false;
+      if (rafId) cancelAnimationFrame(rafId);
+      iconPlay.classList.remove('hidden');
+      iconPause.classList.add('hidden');
+      playLabel.textContent = 'Play Walkthrough';
+    }
+
+    function toggleAutoPlay() {
+      if (isPlaying) stopAutoPlay();
+      else startAutoPlay();
+    }
+
+    function goPrev() {
+      stopAutoPlay();
+      if (isOverview || !currentStep) {
+        setStep(STEPS.length);
+      } else {
+        setStep(currentStep <= 1 ? STEPS.length : currentStep - 1);
+      }
+    }
+
+    function goNext() {
+      stopAutoPlay();
+      if (isOverview || !currentStep) {
+        setStep(1);
+      } else {
+        setStep(currentStep >= STEPS.length ? 1 : currentStep + 1);
+      }
+    }
+
+    // Event Listeners
+    btnPlay.addEventListener('click', toggleAutoPlay);
+    btnPrev.addEventListener('click', goPrev);
+    btnNext.addEventListener('click', goNext);
+    btnOverview.addEventListener('click', toggleOverview);
+
+    window.addEventListener('resize', updateConnector);
+    window.addEventListener('scroll', updateConnector, { passive: true });
+
+    window.addEventListener('keydown', (e) => {
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+      if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        goNext();
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        goPrev();
+      } else if (e.key === ' ') {
+        if (document.activeElement.tagName !== 'BUTTON' && !document.activeElement.classList.contains('explain-card')) {
+          e.preventDefault();
+          toggleAutoPlay();
+        }
+      }
+    });
+
+    // Initialize on load
+    window.addEventListener('load', () => {
+      initDOM();
+      setStep(1);
+    });
+  </script>
+</body>
+</html>
