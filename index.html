@@ -1,797 +1,215 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>HTML5 Document Structure — Interactive Technical Overview</title>
-
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-
-  <!-- Google Fonts: Inter & JetBrains Mono -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link
-    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap"
-    rel="stylesheet"
-  />
-
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
-            mono: ['JetBrains Mono', 'Fira Code', 'ui-monospace', 'monospace'],
-          },
-          colors: {
-            navy: '#0f172a',
-            tealAccent: '#0d9488',
-            skyAccent: '#0284c7',
-          },
-        },
-      },
-    };
-  </script>
-
-  <style>
-    /* Base smooth transitions and custom scrollbars */
-    body {
-      background-color: #f1f5f9;
-      color: #0f172a;
-      font-family: 'Inter', system-ui, sans-serif;
-    }
-
-    /* Syntax Highlighting Colors (Dark Theme) */
-    .tok-doctype { color: #94a3b8; font-style: italic; }
-    .tok-bracket { color: #64748b; }
-    .tok-tag     { color: #38bdf8; }
-    .tok-attr    { color: #2dd4bf; }
-    .tok-val     { color: #fbbf24; }
-    .tok-text    { color: #f8fafc; }
-
-    /* Code line states */
-    .code-line {
-      position: relative;
-      transition: background-color 0.3s ease, opacity 0.3s ease, border-color 0.3s ease, transform 0.25s ease;
-      border-left: 3px solid transparent;
-    }
-
-    .code-line.is-dimmed {
-      opacity: 0.32;
-    }
-
-    .code-line.is-active {
-      background: linear-gradient(90deg, rgba(13, 148, 136, 0.22) 0%, rgba(2, 132, 199, 0.08) 100%);
-      border-left-color: #2dd4bf;
-      opacity: 1;
-    }
-
-    .code-line:hover {
-      background-color: rgba(255, 255, 255, 0.06);
-      opacity: 1;
-    }
-
-    /* Animated Indentation Guides (shown on Step 6) */
-    .indent-guide {
-      position: absolute;
-      top: 0;
-      bottom: 0;
-      width: 2px;
-      border-radius: 1px;
-      opacity: 0;
-      transform: scaleY(0);
-      transform-origin: top;
-      transition: opacity 0.4s ease, transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
-      pointer-events: none;
-    }
-
-    .show-guides .indent-guide {
-      opacity: 0.85;
-      transform: scaleY(1);
-    }
-
-    .guide-l1 { left: 3.1rem; background: #38bdf8; box-shadow: 0 0 8px rgba(56, 189, 248, 0.6); transition-delay: 0.05s; }
-    .guide-l2 { left: 4.3rem; background: #2dd4bf; box-shadow: 0 0 8px rgba(45, 212, 191, 0.6); transition-delay: 0.15s; }
-    .guide-l3 { left: 5.5rem; background: #a78bfa; box-shadow: 0 0 8px rgba(167, 139, 250, 0.6); transition-delay: 0.25s; }
-
-    /* Card transitions & smooth accordion for Classroom Scenario */
-    .explain-card {
-      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
-                  box-shadow 0.3s ease,
-                  border-color 0.3s ease,
-                  opacity 0.3s ease;
-    }
-
-    .explain-card.is-dimmed {
-      opacity: 0.58;
-    }
-
-    .explain-card.is-active {
-      opacity: 1;
-      transform: translateX(4px);
-      border-color: #0284c7;
-      box-shadow: 0 12px 28px -8px rgba(2, 132, 199, 0.18), 0 4px 10px -2px rgba(15, 23, 42, 0.06);
-    }
-
-    .scenario-wrap {
-      display: grid;
-      grid-template-rows: 0fr;
-      transition: grid-template-rows 0.32s cubic-bezier(0.22, 1, 0.36, 1), margin-top 0.32s ease;
-    }
-
-    .explain-card.is-active .scenario-wrap,
-    .is-overview .scenario-wrap {
-      grid-template-rows: 1fr;
-      margin-top: 0.65rem;
-    }
-
-    .scenario-inner {
-      overflow: hidden;
-    }
-
-    /* Animated SVG Connector */
-    #connector-path {
-      transition: opacity 0.25s ease;
-    }
-
-    @keyframes dashFlow {
-      to {
-        stroke-dashoffset: -24;
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TEC Front-End Learning Portal</title>
+    <style>
+      :root {
+        --bg: #0f172a;
+        --surface: #1e293b;
+        --border: #334155;
+        --text: #f8fafc;
+        --muted: #94a3b8;
+        --accent: #38bdf8;
+        --accent-hover: #0ea5e9;
       }
-    }
 
-    .connector-flow {
-      stroke-dasharray: 6 6;
-      animation: dashFlow 1.1s linear infinite;
-    }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
 
-    /* Progress bar for Auto-Play */
-    #autoplay-bar {
-      transition: width 0.1s linear;
-    }
-  </style>
-</head>
-<body class="min-h-screen antialiased selection:bg-sky-200 selection:text-slate-900">
+      body {
+        font-family: system-ui, -apple-system, sans-serif;
+        background-color: var(--bg);
+        color: var(--text);
+        line-height: 1.6;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+      }
 
-  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+      header {
+        border-bottom: 1px solid var(--border);
+        padding: 2rem 1.5rem;
+        text-align: center;
+        background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+      }
 
-    <!-- Header -->
-    <header class="text-center mb-6 sm:mb-8">
-      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sky-100 text-sky-800 text-xs font-semibold tracking-wide uppercase mb-3">
-        <span class="w-2 h-2 rounded-full bg-teal-500 animate-pulse"></span>
-        Interactive Cheat Sheet · Module 1
-      </div>
-      <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900">
-        HTML5 Document Structure
-      </h1>
-      <p class="mt-2 text-sm sm:text-base font-medium text-teal-700">
-        Technical Overview: Real Reasons &amp; Browser Behavior
+      .badge {
+        display: inline-block;
+        background: rgba(56, 189, 248, 0.15);
+        color: var(--accent);
+        font-size: 0.8rem;
+        font-weight: 600;
+        padding: 0.25rem 0.75rem;
+        border-radius: 999px;
+        margin-bottom: 0.75rem;
+        letter-spacing: 0.04em;
+      }
+
+      header h1 {
+        font-size: 1.85rem;
+        margin-bottom: 0.5rem;
+      }
+
+      header p {
+        color: var(--muted);
+        max-width: 600px;
+        margin: 0 auto;
+        font-size: 0.95rem;
+      }
+
+      main {
+        max-width: 960px;
+        width: 100%;
+        margin: 2.5rem auto;
+        padding: 0 1.5rem;
+        flex: 1;
+      }
+
+      .module-title {
+        font-size: 1.2rem;
+        margin-bottom: 1.25rem;
+        color: var(--text);
+        border-left: 4px solid var(--accent);
+        padding-left: 0.75rem;
+      }
+
+      .card-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+        gap: 1.25rem;
+      }
+
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 0.75rem;
+        padding: 1.5rem;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        transition: transform 0.2s ease, border-color 0.2s ease;
+      }
+
+      .card.live:hover {
+        transform: translateY(-3px);
+        border-color: var(--accent);
+      }
+
+      .card h3 {
+        font-size: 1.05rem;
+        margin-bottom: 0.5rem;
+      }
+
+      .card p {
+        color: var(--muted);
+        font-size: 0.9rem;
+        margin-bottom: 1.25rem;
+      }
+
+      .btn {
+        display: inline-block;
+        text-align: center;
+        padding: 0.6rem 1rem;
+        border-radius: 0.5rem;
+        font-size: 0.88rem;
+        font-weight: 600;
+        text-decoration: none;
+      }
+
+      .btn-primary {
+        background: var(--accent);
+        color: #0f172a;
+      }
+
+      .btn-primary:hover {
+        background: var(--accent-hover);
+      }
+
+      .btn-disabled {
+        background: #334155;
+        color: var(--muted);
+        cursor: not-allowed;
+      }
+
+      footer {
+        text-align: center;
+        padding: 1.5rem;
+        border-top: 1px solid var(--border);
+        color: var(--muted);
+        font-size: 0.85rem;
+      }
+    </style>
+  </head>
+
+  <body>
+    <header>
+      <span class="badge">NOSS J620-002-4:2020 · Micro-Credential</span>
+      <h1>Front-End Development Learning Portal</h1>
+      <p>
+        Interactive visual guides and code walkthroughs for building the
+        <strong>TEC Tech Job Board</strong> capstone project.
       </p>
     </header>
 
-    <!-- Top Control Bar -->
-    <section
-      aria-label="Walkthrough Controls"
-      class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-3 sm:p-4 mb-6 sm:mb-8 sticky top-3 z-30 backdrop-blur-md bg-white/95"
-    >
-      <div class="flex flex-wrap items-center justify-between gap-3">
+    <main>
+      <h2 class="module-title">Module 1 (KP 1): Web Fundamentals</h2>
 
-        <!-- Play / Pause & Step Buttons -->
-        <div class="flex flex-wrap items-center gap-2">
-          <button
-            id="btn-play"
-            type="button"
-            class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-sky-600 to-teal-600 hover:from-sky-700 hover:to-teal-700 text-white text-sm font-semibold shadow-sm transition active:scale-95"
-          >
-            <svg id="icon-play" class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
-              <path d="M6.3 2.84A1.5 1.5 0 004 4.11v11.78a1.5 1.5 0 002.3 1.27l9.344-5.891a1.5 1.5 0 000-2.538L6.3 2.841z" />
-            </svg>
-            <svg id="icon-pause" class="w-4 h-4 hidden" fill="currentColor" viewBox="0 0 20 20">
-              <path d="M5.75 3a.75.75 0 00-.75.75v12.5c0 .414.336.75.75.75h1.5a.75.75 0 00.75-.75V3.75A.75.75 0 007.25 3h-1.5zM12.75 3a.75.75 0 00-.75.75v12.5c0 .414.336.75.75.75h1.5a.75.75 0 00.75-.75V3.75a.75.75 0 00-.75-.75h-1.5z" />
-            </svg>
-            <span id="play-label">Play Walkthrough</span>
-          </button>
-
-          <div class="inline-flex items-center rounded-xl border border-slate-200 bg-slate-50 p-0.5">
-            <button
-              id="btn-prev"
-              type="button"
-              class="inline-flex items-center gap-1 px-3 py-2 rounded-lg text-sm font-medium text-slate-700 hover:bg-white hover:shadow-xs transition active:scale-95"
-              title="Previous Step (Left Arrow)"
-            >
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
-              </svg>
-              <span class="hidden sm:inline">Previous</span>
-            </button>
-            <button
-              id="btn-next"
-              type="button"
-              class="inline-flex items-center gap-1 px-3 py-2 rounded-lg text-sm font-medium text-slate-700 hover:bg-white hover:shadow-xs transition active:scale-95"
-              title="Next Step (Right Arrow)"
-            >
-              <span class="hidden sm:inline">Next</span>
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
-              </svg>
-            </button>
+      <section class="card-grid">
+        <article class="card live">
+          <div>
+            <h3>1.1 HTML5 Document Structure</h3>
+            <p>
+              Understand DOCTYPE, root elements, metadata, semantic landmarks,
+              and DOM hierarchy.
+            </p>
           </div>
-
-          <button
-            id="btn-overview"
-            type="button"
-            class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-sm font-medium transition active:scale-95"
-          >
-            <svg class="w-4 h-4 text-teal-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25a2.25 2.25 0 01-2.25 2.25H6a2.25 2.25 0 01-2.25-2.25V6zM3.75 15.75A2.25 2.25 0 016 13.5h2.25a2.25 2.25 0 012.25 2.25V18a2.25 2.25 0 01-2.25 2.25H6A2.25 2.25 0 013.75 18v-2.25zM13.5 6a2.25 2.25 0 012.25-2.25H18A2.25 2.25 0 0120.25 6v2.25A2.25 2.25 0 0118 10.5h-2.25a2.25 2.25 0 01-2.25-2.25V6zM13.5 15.75a2.25 2.25 0 012.25-2.25H18a2.25 2.25 0 012.25 2.25V18A2.25 2.25 0 0118 20.25h-2.25A2.25 2.25 0 0113.5 18v-2.25z" />
-            </svg>
-            Overview (All)
-          </button>
-        </div>
-
-        <!-- Step Indicator & Keyboard Hints -->
-        <div class="flex items-center gap-3 ml-auto">
-          <span class="hidden md:inline-flex items-center gap-1.5 text-xs text-slate-400">
-            <kbd class="px-1.5 py-0.5 rounded bg-slate-100 border border-slate-200 text-slate-600 font-mono">←</kbd>
-            <kbd class="px-1.5 py-0.5 rounded bg-slate-100 border border-slate-200 text-slate-600 font-mono">→</kbd>
-            <span>Step</span>
-            <span class="mx-1">·</span>
-            <kbd class="px-1.5 py-0.5 rounded bg-slate-100 border border-slate-200 text-slate-600 font-mono">Space</kbd>
-            <span>Play</span>
-          </span>
-          <div
-            id="step-badge"
-            class="px-3 py-1.5 rounded-xl bg-slate-900 text-white text-xs sm:text-sm font-semibold tabular-nums"
-          >
-            Step 1 of 6
-          </div>
-        </div>
-      </div>
-
-      <!-- Smooth Auto-Play Progress Bar -->
-      <div class="mt-3 h-1.5 w-full bg-slate-100 rounded-full overflow-hidden">
-        <div
-          id="autoplay-bar"
-          class="h-full w-0 bg-gradient-to-r from-sky-500 to-teal-500 rounded-full"
-        ></div>
-      </div>
-    </section>
-
-    <!-- Main Two-Column Interactive Stage -->
-    <main id="stage" class="relative grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-12 items-start">
-
-      <!-- Dynamic Animated SVG Connector Overlay (Desktop Only) -->
-      <svg
-        id="connector-svg"
-        class="hidden lg:block absolute inset-0 w-full h-full pointer-events-none z-20 overflow-visible"
-        aria-hidden="true"
-      >
-        <defs>
-          <linearGradient id="conn-grad" x1="0%" y1="0%" x2="100%" y2="0%">
-            <stop offset="0%" stop-color="#2dd4bf" />
-            <stop offset="100%" stop-color="#0284c7" />
-          </linearGradient>
-          <filter id="conn-glow" x="-20%" y="-20%" width="140%" height="140%">
-            <feGaussianBlur stdDeviation="3" result="blur" />
-            <feMerge>
-              <feMergeNode in="blur" />
-              <feMergeNode in="SourceGraphic" />
-            </feMerge>
-          </filter>
-        </defs>
-        <!-- Solid subtle base path -->
-        <path
-          id="connector-base"
-          fill="none"
-          stroke="url(#conn-grad)"
-          stroke-width="2.5"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          opacity="0.35"
-        />
-        <!-- Animated glowing dashed path -->
-        <path
-          id="connector-path"
-          class="connector-flow"
-          fill="none"
-          stroke="url(#conn-grad)"
-          stroke-width="2.5"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          filter="url(#conn-glow)"
-        />
-        <!-- Start & End Dots -->
-        <circle id="connector-start" r="5" fill="#2dd4bf" filter="url(#conn-glow)" />
-        <circle id="connector-end" r="5" fill="#0284c7" filter="url(#conn-glow)" />
-      </svg>
-
-      <!-- LEFT PANEL: macOS-Style Code Editor -->
-      <section class="lg:col-span-5 lg:sticky lg:top-28 z-10">
-        <div class="rounded-2xl bg-[#0f172a] shadow-2xl border border-slate-800 overflow-hidden">
-          <!-- Window Top Bar -->
-          <div class="flex items-center justify-between px-4 py-3 bg-slate-900/90 border-b border-slate-800">
-            <div class="flex items-center gap-2">
-              <span class="w-3 h-3 rounded-full bg-rose-500"></span>
-              <span class="w-3 h-3 rounded-full bg-amber-400"></span>
-              <span class="w-3 h-3 rounded-full bg-emerald-500"></span>
-            </div>
-            <div class="flex items-center gap-2 px-3 py-1 rounded-lg bg-slate-800/80 border border-slate-700/70">
-              <span class="w-2 h-2 rounded-full bg-sky-400"></span>
-              <span class="font-mono text-xs font-medium text-slate-200">index.html</span>
-            </div>
-            <span class="text-[11px] font-mono text-slate-500 uppercase tracking-wider">HTML5</span>
-          </div>
-
-          <!-- Code Lines Container -->
-          <div
-            id="code-editor"
-            class="relative py-4 font-mono text-xs sm:text-sm leading-7 select-none overflow-x-auto"
-          >
-            <!-- Lines are rendered by JS -->
-          </div>
-
-          <!-- Indentation Legend (visible during Step 6) -->
-          <div
-            id="indent-legend"
-            class="hidden px-4 py-2.5 bg-slate-900/95 border-t border-slate-800 flex flex-wrap items-center gap-3 text-[11px] font-mono text-slate-300"
-          >
-            <span class="text-slate-400 font-sans font-semibold uppercase tracking-wider text-[10px]">DOM Depth:</span>
-            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-sky-400"></span>html</span>
-            <span class="text-slate-600">→</span>
-            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-teal-400"></span>body</span>
-            <span class="text-slate-600">→</span>
-            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-violet-400"></span>main → h1</span>
-          </div>
-        </div>
-
-        <p class="mt-3 text-center text-xs text-slate-500">
-          Tip: Click any line of code or any card on the right to inspect it.
-        </p>
-      </section>
-
-      <!-- RIGHT PANEL: 6 Explanation Cards -->
-      <section
-        id="cards-container"
-        aria-label="HTML5 Explanations"
-        class="lg:col-span-7 space-y-3.5 z-10"
-      >
-        <!-- Cards are rendered by JS -->
-      </section>
-
-    </main>
-  </div>
-
-  <script>
-    /**
-     * Data Model: 14 lines of HTML5 code + 6 structured educational steps
-     */
-    const CODE_LINES = [
-      { num: 1,  step: 1, guides: [],        html: `<span class="tok-doctype">&lt;!DOCTYPE html&gt;</span>` },
-      { num: 2,  step: 2, guides: [],        html: `<span class="tok-bracket">&lt;</span><span class="tok-tag">html</span> <span class="tok-attr">lang</span>=<span class="tok-val">"en"</span><span class="tok-bracket">&gt;</span>` },
-      { num: 3,  step: 3, guides: [1],       html: `  <span class="tok-bracket">&lt;</span><span class="tok-tag">head</span><span class="tok-bracket">&gt;</span>` },
-      { num: 4,  step: 3, guides: [1, 2],    html: `    <span class="tok-bracket">&lt;</span><span class="tok-tag">meta</span> <span class="tok-attr">charset</span>=<span class="tok-val">"UTF-8"</span><span class="tok-bracket">&gt;</span>` },
-      { num: 5,  step: 3, guides: [1, 2],    html: `    <span class="tok-bracket">&lt;</span><span class="tok-tag">title</span><span class="tok-bracket">&gt;</span><span class="tok-text">TEC Tech Job Board</span><span class="tok-bracket">&lt;/</span><span class="tok-tag">title</span><span class="tok-bracket">&gt;</span>` },
-      { num: 6,  step: 3, guides: [1],       html: `  <span class="tok-bracket">&lt;/</span><span class="tok-tag">head</span><span class="tok-bracket">&gt;</span>` },
-      { num: 7,  step: 4, guides: [1],       html: `  <span class="tok-bracket">&lt;</span><span class="tok-tag">body</span><span class="tok-bracket">&gt;</span>` },
-      { num: 8,  step: 5, guides: [1, 2],    html: `    <span class="tok-bracket">&lt;</span><span class="tok-tag">header</span><span class="tok-bracket">&gt;</span><span class="tok-text">...</span><span class="tok-bracket">&lt;/</span><span class="tok-tag">header</span><span class="tok-bracket">&gt;</span>` },
-      { num: 9,  step: 5, guides: [1, 2],    html: `    <span class="tok-bracket">&lt;</span><span class="tok-tag">main</span><span class="tok-bracket">&gt;</span>` },
-      { num: 10, step: 5, guides: [1, 2, 3], html: `      <span class="tok-bracket">&lt;</span><span class="tok-tag">h1</span><span class="tok-bracket">&gt;</span><span class="tok-text">Open Roles</span><span class="tok-bracket">&lt;/</span><span class="tok-tag">h1</span><span class="tok-bracket">&gt;</span>` },
-      { num: 11, step: 5, guides: [1, 2],    html: `    <span class="tok-bracket">&lt;/</span><span class="tok-tag">main</span><span class="tok-bracket">&gt;</span>` },
-      { num: 12, step: 5, guides: [1, 2],    html: `    <span class="tok-bracket">&lt;</span><span class="tok-tag">footer</span><span class="tok-bracket">&gt;</span><span class="tok-text">...</span><span class="tok-bracket">&lt;/</span><span class="tok-tag">footer</span><span class="tok-bracket">&gt;</span>` },
-      { num: 13, step: 4, guides: [1],       html: `  <span class="tok-bracket">&lt;/</span><span class="tok-tag">body</span><span class="tok-bracket">&gt;</span>` },
-      { num: 14, step: 2, guides: [],        html: `<span class="tok-bracket">&lt;/</span><span class="tok-tag">html</span><span class="tok-bracket">&gt;</span>` },
-    ];
-
-    const STEPS = [
-      {
-        id: 1,
-        codeTag: '<!DOCTYPE html>',
-        title: 'Document Type Declaration',
-        lines: [1],
-        anchorLine: 1,
-        summary: 'Forces Standards Mode; prevents legacy Quirks Mode layout bugs.',
-        scenario: 'Without it, Chrome, Safari, and Edge can calculate box widths and spacing inconsistently using 1990s Quirks Mode rules.',
-      },
-      {
-        id: 2,
-        codeTag: '<html lang="en">',
-        title: 'Root Element',
-        lines: [2, 14],
-        anchorLine: 2,
-        summary: 'Single root node of the DOM tree; lang guides screen readers & SEO.',
-        scenario: 'Screen readers use lang="en" to select the right pronunciation engine, and browsers use it for auto-translate.',
-      },
-      {
-        id: 3,
-        codeTag: '<head>',
-        title: 'Document Metadata',
-        lines: [3, 4, 5, 6],
-        anchorLine: 4,
-        summary: 'Pre-render config (UTF-8 charset, CSS links, tab title). Not shown in viewport.',
-        scenario: 'Missing UTF-8 causes symbols like © to render as garbled text (Ã©); placing CSS here prevents an unstyled flash.',
-      },
-      {
-        id: 4,
-        codeTag: '<body>',
-        title: 'Viewport Content',
-        lines: [7, 13],
-        anchorLine: 7,
-        summary: 'Sole valid container for visible elements; avoids browser DOM auto-repair.',
-        scenario: 'Putting <footer> after </body> is invalid HTML — browsers silently move it back inside, risking subtle CSS or JS bugs.',
-      },
-      {
-        id: 5,
-        codeTag: '<header> <main> <footer>',
-        title: 'Semantic Landmarks',
-        lines: [8, 9, 10, 11, 12],
-        anchorLine: 10,
-        summary: 'Builds Accessibility Tree landmarks so screen readers & crawlers find main content.',
-        scenario: 'Screen-reader users can jump straight to <main> to browse TEC Tech Job Board roles without repeating the navbar.',
-      },
-      {
-        id: 6,
-        codeTag: 'Indentation',
-        title: 'Parent-Child DOM Hierarchy',
-        lines: [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13],
-        anchorLine: 9,
-        summary: 'Visually mirrors nested DOM nodes (html → body → main → h1) to spot broken tags.',
-        scenario: 'Browsers ignore spaces, but clean indentation lets developers catch unclosed or misplaced tags in seconds.',
-      },
-    ];
-
-    // Application State
-    let currentStep = 1; // 1..6, or null for Overview mode
-    let isOverview = false;
-    let isPlaying = false;
-    const STEP_DURATION_MS = 4500;
-    let playStartTime = 0;
-    let rafId = null;
-
-    // DOM References
-    const codeEditorEl   = document.getElementById('code-editor');
-    const indentLegendEl = document.getElementById('indent-legend');
-    const cardsEl        = document.getElementById('cards-container');
-    const stageEl        = document.getElementById('stage');
-    const stepBadgeEl    = document.getElementById('step-badge');
-    const autoplayBarEl  = document.getElementById('autoplay-bar');
-    const btnPlay        = document.getElementById('btn-play');
-    const iconPlay       = document.getElementById('icon-play');
-    const iconPause      = document.getElementById('icon-pause');
-    const playLabel      = document.getElementById('play-label');
-    const btnPrev        = document.getElementById('btn-prev');
-    const btnNext        = document.getElementById('btn-next');
-    const btnOverview    = document.getElementById('btn-overview');
-
-    const connBase  = document.getElementById('connector-base');
-    const connPath  = document.getElementById('connector-path');
-    const connStart = document.getElementById('connector-start');
-    const connEnd   = document.getElementById('connector-end');
-
-    /**
-     * Initial Render of Code Lines & Explanation Cards
-     */
-    function initDOM() {
-      // Render 14 Code Lines
-      codeEditorEl.innerHTML = CODE_LINES.map((line) => {
-        const guidesHtml = line.guides
-          .map((lvl) => `<span class="indent-guide guide-l${lvl}"></span>`)
-          .join('');
-
-        return `
-          <div
-            data-line="${line.num}"
-            data-step="${line.step}"
-            class="code-line flex items-center px-3 cursor-pointer"
-          >
-            ${guidesHtml}
-            <span class="w-8 shrink-0 text-right pr-3 text-slate-500 text-xs select-none">${line.num}</span>
-            <pre class="m-0 whitespace-pre">${line.html}</pre>
-          </div>
-        `;
-      }).join('');
-
-      // Attach click handlers to code lines
-      codeEditorEl.querySelectorAll('.code-line').forEach((el) => {
-        el.addEventListener('click', () => {
-          stopAutoPlay();
-          const stepId = Number(el.dataset.step);
-          setStep(stepId);
-        });
-      });
-
-      // Render 6 Explanation Cards
-      cardsEl.innerHTML = STEPS.map((step) => `
-        <article
-          data-card-step="${step.id}"
-          role="button"
-          tabindex="0"
-          class="explain-card bg-white rounded-2xl border-2 border-slate-200/80 p-4 sm:p-5 shadow-xs cursor-pointer focus:outline-none focus:ring-2 focus:ring-sky-500"
-        >
-          <div class="flex items-start justify-between gap-3">
-            <div class="flex flex-wrap items-center gap-2">
-              <span class="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-slate-100 text-slate-700 text-xs font-bold card-num">
-                ${step.id}
-              </span>
-              <code class="font-mono text-xs sm:text-sm font-semibold text-sky-700 bg-sky-50 px-2 py-0.5 rounded-md border border-sky-100">
-                ${escapeHtml(step.codeTag)}
-              </code>
-              <h2 class="text-sm sm:text-base font-bold text-slate-900">
-                — ${step.title}
-              </h2>
-            </div>
-            <span class="shrink-0 text-[11px] font-mono text-slate-400">
-              L${step.lines.length > 1 ? `${step.lines[0]}–${step.lines[step.lines.length - 1]}` : step.lines[0]}
-            </span>
-          </div>
-
-          <p class="mt-2 text-sm text-slate-600 leading-relaxed">
-            ${step.summary}
-          </p>
-
-          <!-- Expandable Classroom Scenario -->
-          <div class="scenario-wrap">
-            <div class="scenario-inner">
-              <div class="rounded-xl bg-teal-50/80 border border-teal-200/70 px-3.5 py-2.5 text-xs sm:text-sm text-teal-900">
-                <span class="font-semibold text-teal-800">Classroom Scenario:</span>
-                ${escapeHtml(step.scenario)}
-              </div>
-            </div>
-          </div>
+          <a href="kp1/html-structure.html" class="btn btn-primary">
+            Open Interactive Guide →
+          </a>
         </article>
-      `).join('');
 
-      // Attach click & keyboard handlers to cards
-      cardsEl.querySelectorAll('.explain-card').forEach((card) => {
-        const activate = () => {
-          stopAutoPlay();
-          setStep(Number(card.dataset.cardStep));
-        };
-        card.addEventListener('click', activate);
-        card.addEventListener('keydown', (e) => {
-          if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault();
-            activate();
-          }
-        });
-      });
-    }
+        <article class="card">
+          <div>
+            <h3>1.2 HTML Attributes & Links</h3>
+            <p>
+              Learn how class, id, href, src, and aria-label give elements
+              identity and behavior.
+            </p>
+          </div>
+          <span class="btn btn-disabled">Coming Soon</span>
+        </article>
 
-    function escapeHtml(str) {
-      return str
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;');
-    }
+        <article class="card">
+          <div>
+            <h3>1.3 CSS Basics & The Box Model</h3>
+            <p>
+              Connect stylesheets, target elements with selectors, and master
+              margin, border, and padding.
+            </p>
+          </div>
+          <span class="btn btn-disabled">Coming Soon</span>
+        </article>
 
-    /**
-     * State Update: Activate a Step or Overview Mode
-     */
-    function setStep(stepId) {
-      isOverview = false;
-      currentStep = stepId;
-      renderState();
-    }
+        <article class="card">
+          <div>
+            <h3>1.4 Flexbox & CSS Grid</h3>
+            <p>
+              Build responsive 1D and 2D layouts for navbars and job listing
+              cards.
+            </p>
+          </div>
+          <span class="btn btn-disabled">Coming Soon</span>
+        </article>
+      </section>
+    </main>
 
-    function setOverview() {
-      stopAutoPlay();
-      isOverview = true;
-      currentStep = null;
-      renderState();
-    }
-
-    function renderState() {
-      const activeStepObj = STEPS.find((s) => s.id === currentStep);
-
-      // Update Overview class on cards container
-      cardsEl.classList.toggle('is-overview', isOverview);
-      btnOverview.classList.toggle('bg-teal-50', isOverview);
-      btnOverview.classList.toggle('border-teal-400', isOverview);
-      btnOverview.classList.toggle('text-teal-800', isOverview);
-
-      // Update Step Badge
-      stepBadgeEl.textContent = isOverview ? 'Overview (All)' : `Step ${currentStep} of ${STEPS.length}`;
-
-      // Update Progress Bar when not auto-playing
-      if (!isPlaying) {
-        const pct = isOverview ? 100 : (currentStep / STEPS.length) * 100;
-        autoplayBarEl.style.width = `${pct}%`;
-      }
-
-      // Toggle Indentation Guides (Step 6)
-      const showGuides = !isOverview && currentStep === 6;
-      codeEditorEl.classList.toggle('show-guides', showGuides);
-      indentLegendEl.classList.toggle('hidden', !showGuides);
-
-      // Highlight Code Lines
-      codeEditorEl.querySelectorAll('.code-line').forEach((lineEl) => {
-        const num = Number(lineEl.dataset.line);
-        if (isOverview) {
-          lineEl.classList.remove('is-active', 'is-dimmed');
-        } else {
-          const isMatch = activeStepObj.lines.includes(num);
-          lineEl.classList.toggle('is-active', isMatch);
-          lineEl.classList.toggle('is-dimmed', !isMatch);
-        }
-      });
-
-      // Highlight Cards
-      cardsEl.querySelectorAll('.explain-card').forEach((cardEl) => {
-        const id = Number(cardEl.dataset.cardStep);
-        const numBadge = cardEl.querySelector('.card-num');
-        if (isOverview) {
-          cardEl.classList.remove('is-active', 'is-dimmed');
-          numBadge.classList.remove('bg-sky-600', 'text-white');
-          numBadge.classList.add('bg-slate-100', 'text-slate-700');
-        } else {
-          const isMatch = id === currentStep;
-          cardEl.classList.toggle('is-active', isMatch);
-          cardEl.classList.toggle('is-dimmed', !isMatch);
-          numBadge.classList.toggle('bg-sky-600', isMatch);
-          numBadge.classList.toggle('text-white', isMatch);
-          numBadge.classList.toggle('bg-slate-100', !isMatch);
-          numBadge.classList.toggle('text-slate-700', !isMatch);
-        }
-      });
-
-      // Redraw SVG connector smoothly during card expansion transition
-      scheduleConnectorRedraw();
-    }
-
-    /**
-     * Draw Animated SVG Connector between active code line and active card
-     */
-    function updateConnector() {
-      // Hide on mobile/tablet or in Overview mode
-      if (window.innerWidth < 1024 || isOverview || !currentStep) {
-        connBase.setAttribute('d', '');
-        connPath.setAttribute('d', '');
-        connStart.setAttribute('opacity', '0');
-        connEnd.setAttribute('opacity', '0');
-        return;
-      }
-
-      const stepObj = STEPS.find((s) => s.id === currentStep);
-      const lineEl = codeEditorEl.querySelector(`[data-line="${stepObj.anchorLine}"]`);
-      const cardEl = cardsEl.querySelector(`[data-card-step="${currentStep}"]`);
-      if (!lineEl || !cardEl) return;
-
-      const stageRect = stageEl.getBoundingClientRect();
-      const lineRect  = lineEl.getBoundingClientRect();
-      const cardRect  = cardEl.getBoundingClientRect();
-
-      const x1 = lineRect.right - stageRect.left;
-      const y1 = lineRect.top + lineRect.height / 2 - stageRect.top;
-
-      const x2 = cardRect.left - stageRect.left;
-      const y2 = cardRect.top + Math.min(36, cardRect.height / 2) - stageRect.top;
-
-      // Smooth cubic Bezier curve
-      const midX = x1 + (x2 - x1) * 0.5;
-      const d = `M ${x1} ${y1} C ${midX} ${y1}, ${midX} ${y2}, ${x2} ${y2}`;
-
-      connBase.setAttribute('d', d);
-      connPath.setAttribute('d', d);
-      connStart.setAttribute('cx', x1);
-      connStart.setAttribute('cy', y1);
-      connStart.setAttribute('opacity', '1');
-      connEnd.setAttribute('cx', x2);
-      connEnd.setAttribute('cy', y2);
-      connEnd.setAttribute('opacity', '1');
-    }
-
-    function scheduleConnectorRedraw() {
-      // Redraw immediately and across the 320ms CSS transition
-      updateConnector();
-      const start = performance.now();
-      function tick(now) {
-        updateConnector();
-        if (now - start < 380) {
-          requestAnimationFrame(tick);
-        }
-      }
-      requestAnimationFrame(tick);
-    }
-
-    /**
-     * Auto-Play Walkthrough Loop
-     */
-    function startAutoPlay() {
-      if (isPlaying) return;
-      isPlaying = true;
-      if (isOverview || !currentStep) {
-        setStep(1);
-      }
-      iconPlay.classList.add('hidden');
-      iconPause.classList.remove('hidden');
-      playLabel.textContent = 'Pause';
-      playStartTime = performance.now();
-
-      function loop(now) {
-        if (!isPlaying) return;
-        const elapsed = now - playStartTime;
-        const stepProgress = Math.min(elapsed / STEP_DURATION_MS, 1);
-        const totalPct = (((currentStep - 1) + stepProgress) / STEPS.length) * 100;
-        autoplayBarEl.style.width = `${totalPct}%`;
-
-        if (elapsed >= STEP_DURATION_MS) {
-          const next = currentStep >= STEPS.length ? 1 : currentStep + 1;
-          setStep(next);
-          playStartTime = now;
-        }
-        rafId = requestAnimationFrame(loop);
-      }
-
-      rafId = requestAnimationFrame(loop);
-    }
-
-    function stopAutoPlay() {
-      if (!isPlaying) return;
-      isPlaying = false;
-      if (rafId) cancelAnimationFrame(rafId);
-      iconPlay.classList.remove('hidden');
-      iconPause.classList.add('hidden');
-      playLabel.textContent = 'Play Walkthrough';
-    }
-
-    function toggleAutoPlay() {
-      if (isPlaying) stopAutoPlay();
-      else startAutoPlay();
-    }
-
-    /**
-     * Navigation Helpers
-     */
-    function goPrev() {
-      stopAutoPlay();
-      if (isOverview || !currentStep) {
-        setStep(STEPS.length);
-      } else {
-        setStep(currentStep <= 1 ? STEPS.length : currentStep - 1);
-      }
-    }
-
-    function goNext() {
-      stopAutoPlay();
-      if (isOverview || !currentStep) {
-        setStep(1);
-      } else {
-        setStep(currentStep >= STEPS.length ? 1 : currentStep + 1);
-      }
-    }
-
-    // Event Listeners
-    btnPlay.addEventListener('click', toggleAutoPlay);
-    btnPrev.addEventListener('click', goPrev);
-    btnNext.addEventListener('click', goNext);
-    btnOverview.addEventListener('click', setOverview);
-
-    window.addEventListener('resize', updateConnector);
-    window.addEventListener('scroll', updateConnector, { passive: true });
-
-    // Keyboard Shortcuts for Classroom Presentation
-    window.addEventListener('keydown', (e) => {
-      if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
-      if (e.key === 'ArrowRight') {
-        e.preventDefault();
-        goNext();
-      } else if (e.key === 'ArrowLeft') {
-        e.preventDefault();
-        goPrev();
-      } else if (e.key === ' ') {
-        // Avoid double-triggering if a button or card is focused
-        if (document.activeElement.tagName !== 'BUTTON' && !document.activeElement.classList.contains('explain-card')) {
-          e.preventDefault();
-          toggleAutoPlay();
-        }
-      }
-    });
-
-    // Boot Application
-    window.addEventListener('load', () => {
-      initDOM();
-      setStep(1);
-    });
-  </script>
-</body>
+    <footer>
+      <p>TEC Front-End Development Companion Portal · Deployed via GitHub Pages</p>
+    </footer>
+  </body>
 </html>
